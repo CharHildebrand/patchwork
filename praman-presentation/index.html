@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-First SAP Testing with Praman — From Business Process to Green Test in Minutes</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+
+<style>
+  :root {
+    --brand-blue:   #0070AD;   /* Sogeti/Capgemini blue */
+    --brand-dark:   #12303f;
+    --brand-accent: #FF304C;
+    --brand-green:  #1e8e3e;
+    --brand-grey:   #5f6b73;
+    --bg-soft:      #f4f7f9;
+  }
+
+  .reveal { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  .reveal .slides { text-align: left; }
+
+  .reveal h1, .reveal h2, .reveal h3 {
+    font-family: inherit;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    color: var(--brand-dark);
+  }
+  .reveal h1 { font-size: 1.7em; font-weight: 800; }
+  .reveal h2 { font-size: 1.15em; font-weight: 800; line-height: 1.25; }
+  .reveal h3 { font-size: 0.85em; font-weight: 700; }
+
+  /* Business-statement headline: the one line VPs read */
+  .headline {
+    color: var(--brand-blue);
+    border-left: 0.18em solid var(--brand-blue);
+    padding-left: 0.5em;
+    margin-bottom: 0.6em;
+  }
+
+  .reveal p, .reveal li { font-size: 0.62em; line-height: 1.45; }
+  .reveal ul { margin-left: 0.2em; }
+  .reveal li { margin: 0.35em 0; }
+
+  .timing-chip {
+    position: absolute; top: 0.4em; right: 0.6em;
+    font-size: 0.35em; color: var(--brand-grey);
+    background: var(--bg-soft); border-radius: 1em;
+    padding: 0.25em 0.9em; font-weight: 600;
+  }
+
+  .kicker {
+    font-size: 0.45em; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--brand-accent); margin-bottom: 0.3em;
+  }
+
+  .reveal table { font-size: 0.5em; line-height: 1.35; border-collapse: collapse; margin-top: 0.4em; }
+  .reveal table th {
+    background: var(--brand-dark); color: #fff; font-weight: 700;
+    padding: 0.45em 0.6em; text-align: left; border: none;
+  }
+  .reveal table td { padding: 0.45em 0.6em; border-bottom: 1px solid #d8e0e5; vertical-align: top; }
+  .reveal table tr:nth-child(even) td { background: var(--bg-soft); }
+
+  .two-col { display: flex; gap: 0.8em; margin-top: 0.5em; }
+  .two-col > div { flex: 1; border-radius: 0.35em; padding: 0.7em 0.9em; }
+  .col-bad  { background: #fdeef0; border-top: 0.22em solid var(--brand-accent); }
+  .col-good { background: #ecf6ee; border-top: 0.22em solid var(--brand-green); }
+  .two-col h3 { margin: 0 0 0.4em 0; }
+  .col-bad h3  { color: var(--brand-accent); }
+  .col-good h3 { color: var(--brand-green); }
+  .two-col li { font-size: 0.52em; }
+  .two-col ul { margin: 0 0 0 1em; }
+
+  .pipeline { display: flex; align-items: stretch; gap: 0; margin: 0.8em 0 0.5em 0; }
+  .pipe-step {
+    flex: 1; background: var(--bg-soft); border-radius: 0.4em;
+    padding: 0.8em 0.9em; border-top: 0.25em solid var(--brand-blue);
+  }
+  .pipe-step h3 { color: var(--brand-blue); margin: 0 0 0.3em 0; }
+  .pipe-step p { font-size: 0.5em; margin: 0; }
+  .pipe-arrow {
+    align-self: center; font-size: 1.2em; color: var(--brand-grey);
+    padding: 0 0.25em; font-weight: 800;
+  }
+
+  .footer-line {
+    margin-top: 0.9em; font-size: 0.48em; color: var(--brand-grey);
+    border-top: 1px solid #d8e0e5; padding-top: 0.5em; font-style: italic;
+  }
+
+  .big-number {
+    font-size: 2.6em; font-weight: 900; color: var(--brand-blue);
+    line-height: 1.1; margin: 0.25em 0;
+  }
+  .big-number small { font-size: 0.32em; font-weight: 600; color: var(--brand-grey); display: block; }
+
+  .pivot {
+    background: var(--brand-dark); color: #fff; border-radius: 0.4em;
+    padding: 0.7em 1em; font-size: 0.62em; font-style: italic;
+    margin-top: 0.8em; font-weight: 600;
+  }
+
+  .role-cards { display: flex; gap: 0.7em; margin-top: 0.6em; }
+  .role-card {
+    flex: 1; background: var(--bg-soft); border-radius: 0.4em; padding: 0.7em 0.8em;
+    border-top: 0.22em solid var(--brand-blue);
+  }
+  .role-card h3 { color: var(--brand-blue); margin: 0 0 0.35em 0; font-size: 0.6em; }
+  .role-card p { font-size: 0.48em; margin: 0; }
+  .role-card code { font-size: 0.9em; background: #e3eaef; padding: 0.1em 0.3em; border-radius: 0.2em; }
+
+  .title-slide { text-align: center !important; }
+  .title-slide h1 { color: var(--brand-dark); margin-bottom: 0.2em; }
+  .title-slide .subtitle { font-size: 0.75em; color: var(--brand-blue); font-weight: 700; }
+  .title-slide .byline { font-size: 0.55em; color: var(--brand-grey); margin-top: 2em; }
+
+  .demo-holding { text-align: center !important; }
+  .demo-holding h1 { color: #fff; }
+
+  .appendix-marker {
+    font-size: 0.4em; font-weight: 800; color: #fff; background: var(--brand-grey);
+    border-radius: 0.3em; padding: 0.2em 0.8em; display: inline-block; margin-bottom: 0.5em;
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  .reveal pre { font-size: 0.42em; line-height: 1.4; box-shadow: none; border-radius: 0.4em; width: 100%; }
+
+  .note-open-item {
+    font-size: 0.42em; color: var(--brand-accent); margin-top: 0.8em; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ -->
+<!-- SLIDE 1 — TITLE                                              -->
+<!-- ============================================================ -->
+<section class="title-slide">
+  <div class="kicker" style="text-align:center;">Sogeti Germany · AI Community</div>
+  <h1>AI-First SAP Testing</h1>
+  <p class="subtitle">From Business Process to Green Test in Minutes</p>
+  <p class="byline">
+    [Your Name] · [Your Role]<br>
+    Sogeti Germany AI Community
+  </p>
+  <aside class="notes">
+    Shown while the audience settles (0:00). No talk track — breathe, check the
+    clicker, confirm the demo machine is awake and the SAP VPN is connected.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 2 — THE ORIGIN STORY (HOOK)                            -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">0:00 – 1:30</span>
+  <div class="kicker">The Hook</div>
+  <h2 class="headline">This tool exists because we lived the problem.</h2>
+  <p style="margin-top:1.2em; font-size:0.7em; color:var(--brand-grey); font-style:italic;">
+    [Single image: screenshot of a broken regression test report — wall of red, the
+    morning after a UI5 upgrade.]
+  </p>
+  <aside class="notes">
+    <strong>Talk track (1:30):</strong><br>
+    — Praman was built in-house — by Mahesh Kanitkar, a Sogeti VP — out of the pain
+    we experience on real SAP delivery projects. It is not a vendor product we're
+    reselling; it is delivery experience turned into code.<br>
+    — ONE concrete anecdote: [insert real anonymized project story — e.g. the
+    regression cycle before go-live, or the suite that died after a UI5 upgrade].
+    Real beats generic.<br>
+    — Promise: "I'll show you the problem, show you the tool working live against
+    SAP, and show you what it's worth in euros."<br><br>
+    <strong>Layer note:</strong> double duty — credibility for techies ("built by
+    someone who ships"), trust + strategic signal for VPs ("our own IP, our own
+    differentiation").<br><br>
+    <strong>⚠ OPEN ITEM:</strong> Confirm with Mahesh how openly his authorship is
+    played. If he's in the room: ONE sentence of acknowledgment, then move on —
+    over-praising reads as flattery.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 3 — THE PAIN: SAP TESTING TODAY                        -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">1:30 – 4:00</span>
+  <div class="kicker">The Pain</div>
+  <h2 class="headline">Regression testing is no longer a project phase — it's a permanent operating cost.</h2>
+  <ul>
+    <li><strong>Manual regression dominates SAP projects</strong> — weeks per cycle, key users pulled from their day jobs</li>
+    <li><strong>Existing automation breaks constantly</strong> — DOM selectors are fragile against UI5 upgrades, theme changes, Fiori re-renders</li>
+    <li><strong>Maintenance often costs more than creation</strong> — suites get abandoned, and then trust is gone</li>
+    <li><strong>The squeeze:</strong> S/4HANA Cloud forces two upgrades per year · ECC sunset drives migration waves · clean core = continuous change</li>
+  </ul>
+  <div class="pivot">
+    "The question is no longer whether to automate — it's whether your automation
+    survives contact with SAP."
+  </div>
+  <aside class="notes">
+    <strong>Talk track (2:30):</strong> Walk the bullets quickly — the audience
+    knows this pain. Don't over-explain.<br>
+    Land the pivot sentence VERBATIM (it's on the slide).<br><br>
+    <strong>Layer note:</strong> This is the VP slide. Frame everything as cost and
+    risk. Techies will nod along; no code needed here.<br><br>
+    <strong>Cut line #2 if running over:</strong> next slide becomes one sentence.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 4 — WHY SAP UI5 DEFEATS GENERIC AUTOMATION             -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">4:00 – 5:30</span>
+  <div class="kicker">The Root Cause</div>
+  <h2 class="headline">Generic web automation tests the pixels. SAP changes the pixels twice a year.</h2>
+  <div class="two-col">
+    <div class="col-bad">
+      <h3>DOM approach</h3>
+      <ul>
+        <li>Generated DOM, dynamic IDs, deep nesting</li>
+        <li><code>waitForTimeout()</code> everywhere</li>
+        <li>Breaks on every upgrade, theme change, re-render</li>
+      </ul>
+    </div>
+    <div class="col-good">
+      <h3>Runtime approach</h3>
+      <ul>
+        <li>Queries the UI5 runtime registry (<code>sap.ui.getCore()</code>)</li>
+        <li>Addresses controls by type and business properties</li>
+        <li>Automatic UI5 stability sync — no sleeps</li>
+        <li>Survives upgrades and themes <em>by design</em></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <strong>Talk track (1:30 — hard limit, resist going deeper; that's Q&A):</strong><br>
+    — THE single most important technical concept of the talk:
+    <em>Praman tests the application model, not its rendering.</em> Plant it now so
+    the demo code makes sense later.<br>
+    — <strong>VP translation, immediately:</strong> "In plain terms — the tests bind
+    to what the application <em>is</em>, not what it <em>looks like</em>. That's why
+    they don't break when SAP changes the look."<br><br>
+    <strong>Layer note:</strong> Techie slide with a built-in VP translation sentence.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 5 — THE SHIFT: AGENT-FIRST TESTING                     -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">5:30 – 7:30</span>
+  <div class="kicker">The Shift</div>
+  <h2 class="headline">Describe the business process. Agents deliver the test.</h2>
+  <div class="pipeline">
+    <div class="pipe-step">
+      <h3>1 · Planner</h3>
+      <p>Explores your <strong>live SAP system</strong>, produces a test plan</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <h3>2 · Generator</h3>
+      <p>Converts the plan into <strong>typed Playwright + Praman code</strong></p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <h3>3 · Healer</h3>
+      <p>Runs the test, <strong>fixes failures</strong>, repeats until green</p>
+    </div>
+  </div>
+  <p class="footer-line">
+    Apache-2.0 open source · standard Playwright/TypeScript · no lock-in, no per-seat license
+  </p>
+  <aside class="notes">
+    <strong>Talk track (2:00):</strong><br>
+    — Emphasize: the input is a <strong>business process description in plain
+    language</strong> — no source code, no spec documents, no selector hunting.<br>
+    — The Healer is the headline-grabber: tests that fix themselves. Set the
+    expectation: "You'll see this live in a moment."<br>
+    — Footer line is for the VPs: open source, mainstream skills, no licensing
+    exposure. ONE sentence, don't dwell — it returns in the business case.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDES 6–7 — LIVE DEMO (holding slide + beat sheet)          -->
+<!-- ============================================================ -->
+<section data-background-color="#12303f" class="demo-holding">
+  <span class="timing-chip" style="background:rgba(255,255,255,0.15); color:#fff;">7:30 – 14:30 · hard timebox 7:00</span>
+  <div class="kicker" style="text-align:center;">Live Demo</div>
+  <h1 style="color:#fff;">From English sentence<br>to green SAP test.</h1>
+  <aside class="notes">
+    Holding slide while switching to the demo machine. Beat sheet on next slide
+    (press DOWN — for presenter reference / backup only, normally skipped).<br><br>
+    <strong>SWITCH RULE (decided in advance):</strong> any beat stalls &gt; 45
+    seconds → switch to the chaptered local recording. One sentence of apology MAX:
+    "Recorded this morning, because live LLM calls + live SAP + conference WiFi is
+    tempting fate."<br><br>
+    <strong>Latency filler:</strong> 2–3 scripted sentences of value narration per
+    waiting period. Dead air during agent runs is the #1 demo killer; scripted
+    narration turns waiting time into selling time.
+  </aside>
+
+  <!-- Vertical slide: demo beat sheet (presenter reference / fallback) -->
+  <section data-background-color="#12303f">
+    <h2 style="color:#fff;">Demo beat sheet <span style="font-weight:400; font-size:0.7em; color:#9fb3bd;">(presenter reference)</span></h2>
+    <table style="color:#e8eef1;">
+      <tr><th>Beat</th><th>Time</th><th>What happens</th><th>Narration layer</th></tr>
+      <tr><td style="background:transparent;">1</td><td style="background:transparent;">1:00</td>
+          <td style="background:transparent;">Show the target SAP Fiori app (e.g. Purchase Orders)</td>
+          <td style="background:transparent;">"This is the business process we want covered." — context for everyone</td></tr>
+      <tr><td style="background:transparent;">2</td><td style="background:transparent;">2:00</td>
+          <td style="background:transparent;">Type the plain-language process description · start the <strong>Planner</strong></td>
+          <td style="background:transparent;"><strong>Mgmt layer</strong> while it explores: "discovering the app like a new team member would — no documentation needed"</td></tr>
+      <tr><td style="background:transparent;">3</td><td style="background:transparent;">1:30</td>
+          <td style="background:transparent;">Show the generated test code</td>
+          <td style="background:transparent;"><strong>Tech layer:</strong> typed, readable, business-language selectors, zero <code>waitForTimeout</code>. ONE detail, not five</td></tr>
+      <tr><td style="background:transparent;">4</td><td style="background:transparent;">1:30</td>
+          <td style="background:transparent;">Run green → trigger pre-staged failure → <strong>Healer</strong> fixes it</td>
+          <td style="background:transparent;"><strong>The applause line.</strong> Both layers: "It just repaired itself" (VP) + how it diagnosed the failure (tech)</td></tr>
+      <tr><td style="background:transparent;">5</td><td style="background:transparent;">1:00</td>
+          <td style="background:transparent;">Show the test report / evidence output</td>
+          <td style="background:transparent;">Segue: "This artifact is your go-live sign-off. Evidence, not hope."</td></tr>
+    </table>
+    <aside class="notes">
+      <strong>Risk management — non-negotiable prep:</strong><br>
+      — PRE-STAGE the Healer break (e.g. renamed field on a second branch/variant).
+      Do NOT improvise a live breakage. Rehearse the healing run ≥ 3 times. If
+      healing is slow or non-deterministic in rehearsal, show a recording for Beat 4
+      and be transparent about it.<br>
+      — Recorded fallback video, CHAPTERED at each beat boundary, on LOCAL DISK
+      (not streamed).<br>
+      — Test the venue setup beforehand: screen resolution (font size up!),
+      network, VPN access to the SAP system.<br><br>
+      <strong>Cut line #1 if running over:</strong> Beat 3 shrinks from 90s to 30s —
+      "trust me, it's clean — happy to show in Q&A."<br>
+      <strong>Never cut:</strong> the self-healing moment (Beat 4).
+    </aside>
+  </section>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 8 — BUSINESS CASE: FIVE VALUE LEVERS                   -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">14:30 – 17:00</span>
+  <div class="kicker">Business Case</div>
+  <h2 class="headline">Create faster. Maintain less. Release safer. Own your stack. Differentiate.</h2>
+  <table>
+    <tr><th>Lever</th><th>Before</th><th>After</th><th>Who cares most</th></tr>
+    <tr>
+      <td><strong>1 · Test creation cost</strong></td>
+      <td>0.5–2 person-days per E2E test (analysis, selectors, stabilization)</td>
+      <td>Minutes of agent compute + short human review — conservatively <strong>70–80% effort reduction</strong></td>
+      <td>Delivery leads</td>
+    </tr>
+    <tr>
+      <td><strong>2 · Maintenance cost</strong></td>
+      <td>30–50% of automation effort is upkeep; SAP upgrades are the trigger; abandoned suites = 100% write-off</td>
+      <td><strong>Prevention</strong> (runtime-registry selectors survive upgrades) + <strong>cure</strong> (Healer fixes what breaks). The suite stays <em>trusted</em></td>
+      <td>Test managers</td>
+    </tr>
+    <tr>
+      <td><strong>3 · Cycle time &amp; release risk</strong></td>
+      <td>Manual regression: 2–4 weeks per cycle, ≥ twice a year on S/4HANA Cloud, key users blocked</td>
+      <td><strong>Overnight in CI/CD</strong>, with deployment evidence instead of sign-off-and-hope</td>
+      <td>VPs, program leads</td>
+    </tr>
+    <tr>
+      <td><strong>4 · Tooling TCO &amp; skills</strong></td>
+      <td>Six-figure commercial licenses; scarce niche-tool specialists</td>
+      <td>Apache-2.0 · Playwright/TypeScript = large hireable talent pool · standard CI/CD</td>
+      <td>VPs, account owners</td>
+    </tr>
+    <tr>
+      <td><strong>5 · Built in-house</strong></td>
+      <td>Reselling third-party tools = same pitch as every competitor</td>
+      <td>Our own IP, shaped by our delivery experience · roadmap influence · an AI-first offering competitors with Tosca seat licenses can't match</td>
+      <td>VPs, sales</td>
+    </tr>
+  </table>
+  <aside class="notes">
+    <strong>Talk track (~25–30s per lever; Lever 2 gets the extra emphasis):</strong><br><br>
+    <strong>Lever 2 (verbatim):</strong> "The hidden killer isn't writing tests —
+    it's that most SAP automation initiatives die of maintenance. A suite the team
+    stops trusting is a total write-off. This attacks exactly that failure mode,
+    twice: selectors that don't break, and an agent that fixes the ones that do."<br><br>
+    <strong>Lever 5:</strong> "And strategically — this is ours. Built by one of our
+    own VPs out of project pain we all recognize. When we walk into a customer
+    pitch, we're not reselling licenses; we're bringing our own AI-first capability.
+    That is a differentiation story, not just a cost story."
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 9 — WORKED EXAMPLE (ROI)                               -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">17:00 – 18:30</span>
+  <div class="kicker">Worked Example</div>
+  <h2 class="headline">~70% lower testing effort over two upgrade cycles<span style="color:var(--brand-grey); font-weight:400; font-size:0.7em;"> *</span></h2>
+  <p style="font-size:0.55em; color:var(--brand-grey); margin-bottom:0.2em;">
+    Scenario: notional mid-size S/4HANA customer · 200 regression test cases · 2 mandatory upgrade cycles/year
+  </p>
+  <table>
+    <tr><th></th><th>Manual / DOM automation</th><th>Praman (agent-first)</th></tr>
+    <tr><td><strong>Creation effort</strong></td><td>200 PD <span style="color:var(--brand-grey)">(1 PD/test)</span></td><td>40 PD <span style="color:var(--brand-grey)">(80% reduction, incl. review)</span></td></tr>
+    <tr><td><strong>Annual maintenance</strong></td><td>80 PD <span style="color:var(--brand-grey)">(40% of creation/yr)</span></td><td>32 PD <span style="color:var(--brand-grey)">(stable selectors + Healer)</span></td></tr>
+    <tr><td><strong>Regression cycle</strong></td><td>2–4 weeks, key users blocked</td><td>Overnight in CI/CD</td></tr>
+  </table>
+  <div class="big-number">280 PD → 72 PD
+    <small>first year, two upgrade cycles · * deliberately conservative — assumptions in appendix</small>
+  </div>
+  <aside class="notes">
+    <strong>Talk track (1:30):</strong><br>
+    — State the assumptions out loud in ONE sentence: "Conservative: 1 PD per test
+    manual, 80% reduction, 40% annual maintenance rate" — THEN the number. Showing
+    your work disarms the skeptics; hiding it invites the worst Q&A question.<br>
+    — Explicitly invite challenge: <em>"These are deliberately conservative — happy
+    to recalculate with your project's numbers."</em> That sentence converts
+    skeptics into pilot candidates.<br><br>
+    <strong>Layer note:</strong> VPs get the number; techies get the visible
+    assumptions. The appendix slide is your shield for Q&A.<br><br>
+    <strong>⚠ OPEN ITEM:</strong> replace placeholder assumptions with at least one
+    real project data point before finalizing the headline number.<br>
+    <strong>Cut line #3 if running over:</strong> state the headline number only,
+    point to appendix.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 10 — HONEST SCOPE (ADOPTION MATURITY)                  -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">~18:30 · 40 seconds max</span>
+  <div class="kicker">Adoption Maturity</div>
+  <h2 class="headline">Where it shines today — and where humans stay in the loop.</h2>
+  <div class="two-col">
+    <div class="col-good">
+      <h3>Strong today</h3>
+      <ul>
+        <li>UI5/Fiori E2E — <strong>199 control types</strong></li>
+        <li>Fiori Elements apps</li>
+        <li>SAP GUI / WebGUI</li>
+        <li>OData verification</li>
+        <li>All major SAP auth methods</li>
+        <li>CI/CD integration</li>
+      </ul>
+    </div>
+    <div class="col-bad" style="border-top-color: var(--brand-grey); background: var(--bg-soft);">
+      <h3 style="color: var(--brand-grey);">Human-in-the-loop / out of scope</h3>
+      <ul>
+        <li>Generated tests need review before trust</li>
+        <li>Agents need live system access + LLM token budget</li>
+        <li>Not for batch jobs, interfaces, or data-migration testing</li>
+        <li>Young project — early-adopter positioning</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <strong>Talk track (40 seconds MAX):</strong><br>
+    Frame as maturity and fit, NOT as confession: "Like every tool, it has a sweet
+    spot. Knowing it is how we deploy this responsibly at customers."<br>
+    For an innovation-minded audience, "early adopter" is OPPORTUNITY (roadmap
+    influence, internal expertise lead), not risk.<br><br>
+    This slide buys more credibility per second than any other.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 11 — CLOSE: ADOPTION PATH & CALL TO ACTION             -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">18:30 – 20:00</span>
+  <div class="kicker">Call to Action</div>
+  <h2 class="headline">Pilot it on one Fiori app. Two weeks. Measurable.</h2>
+  <div class="role-cards">
+    <div class="role-card">
+      <h3>Testers &amp; engineers</h3>
+      <p><code>npm install playwright-praman</code><br><br>Try it this week — it's open source.</p>
+    </div>
+    <div class="role-card">
+      <h3>Project &amp; delivery leads</h3>
+      <p>Nominate <strong>one Fiori app</strong> in a running engagement for a 2-week pilot — baseline vs. agent-generated.</p>
+    </div>
+    <div class="role-card">
+      <h3>VPs &amp; account owners</h3>
+      <p>A <strong>differentiated AI-first testing offering</strong> for SAP accounts — built in-house.</p>
+    </div>
+  </div>
+  <p class="footer-line">
+    github.com/[repo] · praman.dev · [your contact] · Sogeti Germany AI Community
+  </p>
+  <aside class="notes">
+    <strong>Bridge to Q&A:</strong> "We have ten minutes — happy to go deeper on the
+    code, the numbers, or the rollout."<br><br>
+    Appendix slides follow (press DOWN/next) — for Q&A defense only, do not present.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- APPENDIX (Q&A defense — not presented)                       -->
+<!-- ============================================================ -->
+<section>
+  <span class="timing-chip">Q&amp;A only</span>
+  <span class="appendix-marker">Appendix A1</span>
+  <h2 class="headline">ROI calculation in full</h2>
+  <table>
+    <tr><th>Line item</th><th>Assumption</th><th>Manual</th><th>Praman</th></tr>
+    <tr><td>Test portfolio</td><td>Notional mid-size S/4HANA customer</td><td colspan="2">200 regression E2E test cases</td></tr>
+    <tr><td>Upgrade cadence</td><td>S/4HANA Cloud mandatory releases</td><td colspan="2">2 cycles/year</td></tr>
+    <tr><td>Creation effort per test</td><td>1 PD manual (conservative end of 0.5–2 PD range)</td><td>1.0 PD</td><td>0.2 PD (80% reduction, incl. human review)</td></tr>
+    <tr><td>Creation total</td><td>—</td><td><strong>200 PD</strong></td><td><strong>40 PD</strong></td></tr>
+    <tr><td>Annual maintenance rate</td><td>40% of creation effort/yr (industry range 30–50%)</td><td>80 PD/yr</td><td>32 PD/yr (60% lower: stable selectors + Healer)</td></tr>
+    <tr><td><strong>Year-1 total (2 upgrade cycles)</strong></td><td>—</td><td><strong>280 PD</strong></td><td><strong>72 PD</strong></td></tr>
+    <tr><td><strong>Effort reduction</strong></td><td>—</td><td colspan="2"><strong>≈ 74% → headline rounded down to "~70%"</strong></td></tr>
+    <tr><td>Not monetized (upside)</td><td colspan="3">Key-user time freed · regression cycle 2–4 weeks → overnight · avoided license cost · avoided suite write-off risk</td></tr>
+  </table>
+  <p style="font-size:0.45em; color:var(--brand-accent); font-weight:600;">
+    ⚠ Placeholder assumptions — validate with at least one real project data point before external use.
+  </p>
+  <aside class="notes">
+    Every assumption visible. If challenged: "happy to recalculate with your
+    project's numbers" — converts the skeptic into a pilot candidate.
+  </aside>
+</section>
+
+<section>
+  <span class="timing-chip">Q&amp;A only</span>
+  <span class="appendix-marker">Appendix A2</span>
+  <h2 class="headline">Architecture one-pager</h2>
+  <ul>
+    <li><strong>Foundation:</strong> Playwright ≥ 1.57 · Node 22+ · TypeScript — standard, hireable stack</li>
+    <li><strong>Fixtures:</strong> Praman extends Playwright's fixture model — UI5-aware page objects, automatic stability sync against the UI5 runtime</li>
+    <li><strong>Selector model:</strong> queries the UI5 runtime registry (<code>sap.ui.getCore()</code>) — controls addressed by type + business properties, not DOM paths</li>
+    <li><strong>Agent interfaces:</strong> MCP server <em>and</em> CLI — Planner / Generator / Healer work with any MCP-capable agent or in CI pipelines</li>
+    <li><strong>Auth:</strong> all major SAP authentication methods supported</li>
+    <li><strong>Coverage:</strong> 199 UI5 control types · Fiori Elements · SAP GUI/WebGUI · OData verification</li>
+  </ul>
+</section>
+
+<section>
+  <span class="timing-chip">Q&amp;A only</span>
+  <span class="appendix-marker">Appendix A3</span>
+  <h2 class="headline">Tool comparison</h2>
+  <table>
+    <tr><th></th><th>Tosca</th><th>wdi5</th><th>Selenium</th><th>Raw Playwright</th><th>Praman</th></tr>
+    <tr><td><strong>License</strong></td><td>Commercial, six-figure</td><td>Open source</td><td>Open source</td><td>Open source</td><td>Apache-2.0</td></tr>
+    <tr><td><strong>UI5 runtime awareness</strong></td><td>Partial (model-based)</td><td>Yes (WebdriverIO)</td><td>No — DOM only</td><td>No — DOM only</td><td>Yes — registry + stability sync</td></tr>
+    <tr><td><strong>AI agents (plan/generate/heal)</strong></td><td>Add-on, closed</td><td>No</td><td>No</td><td>No</td><td>Built-in, agent-first</td></tr>
+    <tr><td><strong>Skills pool</strong></td><td>Niche specialists</td><td>WebdriverIO niche</td><td>Large but legacy</td><td>Large, growing</td><td>Same as Playwright</td></tr>
+    <tr><td><strong>Migration path</strong></td><td colspan="4" style="text-align:center;">Migration guides exist for all four ➜</td><td>—</td></tr>
+  </table>
+  <p style="font-size:0.5em; color:var(--brand-grey);">
+    Strong proof point: documented migration guides from Tosca, wdi5, Selenium, and raw Playwright.
+  </p>
+</section>
+
+<section>
+  <span class="timing-chip">Q&amp;A only</span>
+  <span class="appendix-marker">Appendix A4</span>
+  <h2 class="headline">Security &amp; compliance</h2>
+  <ul>
+    <li><strong>Minimal attack surface:</strong> 5 production dependencies</li>
+    <li><strong>Supply chain:</strong> npm provenance · SBOM published per release</li>
+    <li><strong>"Can we run AI agents against customer SAP systems?"</strong> — pre-empted:
+      <ul>
+        <li>Agents see UI metadata and the business process description — data flow to the LLM is inspectable and configurable</li>
+        <li>LLM endpoint is the customer's choice (incl. EU-hosted / private endpoints)</li>
+        <li>Generated tests are plain TypeScript — fully reviewable before anything runs unattended</li>
+        <li>Test execution itself (CI/CD regression runs) requires <em>no</em> LLM at all — agents are needed only for creation and healing</li>
+      </ul>
+    </li>
+  </ul>
+  <aside class="notes">
+    This is the most likely hard Q&A question from any security-conscious customer
+    or architect. Answer structure: data flow → endpoint choice → reviewability →
+    LLM-free execution.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- BACKUP — ONE-LINE STORY ARC (presenter memory aid)           -->
+<!-- ============================================================ -->
+<section data-background-color="#12303f">
+  <span class="appendix-marker">Presenter memory aid — never shown</span>
+  <h2 style="color:#fff;">One-line story arc</h2>
+  <p style="color:#e8eef1; font-size:0.62em; font-style:italic; line-height:1.7;">
+    "SAP testing is drowning in maintenance → because generic automation tests
+    pixels, not the application → agents that understand UI5 can plan, write, and
+    heal tests from a business description → here it is working live → it cuts
+    creation 80%, kills the maintenance death-spiral, de-risks every upgrade —
+    and it's ours → pilot it in two weeks."
+  </p>
+  <aside class="notes">
+    Memorize this. If everything else fails, this is the talk.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    width: 1280,
+    height: 720,
+    margin: 0.06,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [ RevealNotes, RevealHighlight ]
+  });
+</script>
+</body>
+</html>
